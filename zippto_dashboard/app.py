@@ -2,6 +2,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+from pathlib import Path
 
 st.set_page_config(
     page_title="Zippto Night Owl Analytics",
@@ -9,10 +10,13 @@ st.set_page_config(
     layout="wide"
 )
 
+BASE_DIR = Path(__file__).resolve().parent
+ROOT_DIR = BASE_DIR.parent
+
 @st.cache_data
 def load_data():
-    orders = pd.read_csv("orders.csv")
-    experiment = pd.read_csv("experiment.csv")
+    orders = pd.read_csv(ROOT_DIR / "orders.csv.gz")
+    experiment = pd.read_csv(BASE_DIR / "experiment.csv")
     orders["order_date"] = pd.to_datetime(orders["order_date"])
     return orders, experiment
 
@@ -42,7 +46,6 @@ total_gmv = filtered["gmv"].sum()
 aov = total_gmv / total_orders if total_orders else 0
 on_time = filtered["is_on_time"].mean() * 100 if total_orders else 0
 
-# Fixed store costs
 number_of_nights = 56
 store_count = 16 if selected_city == "All" else 4
 
